@@ -1,0 +1,13 @@
+# Khóa ký bí mật: KHÔNG đưa lên git/GitHub
+KhoaKy/
+bin/
+obj/
+.vs/
+*.user
+
+# BI MAT: khoa goc (.pfx) va mat khau - KHONG dua len git (ke ca repo rieng tu)
+KeyGoc/
+*.pfx
+*.exe
+*.pmtdkho
+

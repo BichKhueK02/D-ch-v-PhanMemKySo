@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PHẦN MỀM KÝ SỐ (bản Portable, MỘT tệp exe, tự ký số sau khi đóng gói).
+       Đóng gói: Visual Studio > Publish (FolderProfile)   hoặc   dotnet publish -c Release -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <!-- THÔNG TIN PHÁT HÀNH (tab Details của exe): theo PhanMemThiDua2026.csproj.
+         Phần mềm thi đua đổi phiên bản thì sửa cả 4 dòng dưới đây giống nhau. -->
+    <Version>1.2.352.0</Version>
+    <AssemblyVersion>1.2.352.0</AssemblyVersion>
+    <FileVersion>1.2.352.0</FileVersion>
+    <InformationalVersion>1.2.352.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- AssemblyTitle = "File description" -->
+    <AssemblyTitle>Ky so Phan mem thi dua 2026</AssemblyTitle>
+    <Title>PhanMemKySo</Title>
+    <Product>PhanMemThiDua2026</Product>
+    <Company>TrungKien</Company>
+    <Authors>TrungKien</Authors>
+    <Copyright>Copyright © 2026 TrungKien</Copyright>
+    <Description>Công cụ ký số cho phần mềm quản lý, phân loại thi đua - khen thưởng 2026. Nhà phát triển: TrungKien - Liên hệ: 0975 2879 73</Description>
+    <PackageProjectUrl>https://github.com/BichKhueK02/PhanMemThiDua2026</PackageProjectUrl>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="icon.ico" LogicalName="icon.ico" />
+  </ItemGroup>
+  <!-- HỆ THỐNG CHỨNG THƯ ĐÓNG KÈM TRONG exe (tạo bằng PhanMemKySo.exe trong bin, lần đầu chạy). Khóa cấp phát mã hóa bằng
+       mật khẩu của người phát triển; khóa GỐC không nằm ở đây mà cất ngoại tuyến. Sao lưu thư mục KhoaKy; không đưa lên git. -->
+  <ItemGroup>
+    <EmbeddedResource Include="KhoaKy\GocCongKhai.cer" LogicalName="GocCongKhai.cer" Condition="Exists('KhoaKy\GocCongKhai.cer')" />
+    <EmbeddedResource Include="KhoaKy\CapPhatCongKhai.cer" LogicalName="CapPhatCongKhai.cer" Condition="Exists('KhoaKy\CapPhatCongKhai.cer')" />
+    <EmbeddedResource Include="KhoaKy\CapPhat.pfx" LogicalName="CapPhat.pfx" Condition="Exists('KhoaKy\CapPhat.pfx')" />
+    <EmbeddedResource Include="KhoaKy\ThuHoiGoc.crl" LogicalName="ThuHoiGoc.crl" Condition="Exists('KhoaKy\ThuHoiGoc.crl')" />
+    <EmbeddedResource Include="KhoaKy\DanhSachThuHoi.txt" LogicalName="DanhSachThuHoi.txt" Condition="Exists('KhoaKy\DanhSachThuHoi.txt')" />
+  </ItemGroup>
+  <Target Name="ChanPhatHanhThieuKhoa" BeforeTargets="PrepareForPublish" Condition="!Exists('KhoaKy\CapPhat.pfx')">
+    <Error Text="Chưa có hệ thống chứng thư. Build rồi chạy PhanMemKySo.exe trong thư mục bin một lần để tạo, sau đó Build lại." />
+  </Target>
+  <!-- Các thư viện *_cor3.dll chỉ phục vụ WPF, phần mềm WinForms không dùng => bỏ để bản phát hành chỉ còn 1 exe. -->
+  <Target Name="BoThuVienWpfKhongDung" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(Filename)').EndsWith('_cor3'))" />
+    </ItemGroup>
+  </Target>
+  <!-- TỰ KÝ SỐ BẢN ĐÓNG GÓI: chạy bản biên dịch trong bin để ký tệp exe vừa xuất ra (hạn 36 tháng).
+       Ký lỗi thì Publish báo lỗi. -->
+  <Target Name="KySoBanPhatHanh" AfterTargets="Publish" Condition="'$(PublishSingleFile)' == 'true'">
+    <Exec Command="&quot;$(TargetDir)$(AssemblyName).exe&quot; --ky-ban-phat-hanh &quot;$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(AssemblyName).exe'))&quot;" />
+  </Target>
+</Project>
